@@ -61,12 +61,17 @@ fun TasksScreen(vm: DiaryViewModel) {
 fun ScheduleScreen(vm: DiaryViewModel) {
     val lessons by vm.allLessons.collectAsStateWithLifecycle()
     val subjects by vm.subjects.collectAsStateWithLifecycle()
-    LazyColumn {
-        items(1..7) { day ->
-            val dLessons = lessons.filter { it.dayOfWeek == day }
+    val dayNames = listOf("Пн","Вт","Ср","Чт","Пт","Сб","Вс")
+    
+    LazyColumn(contentPadding = PaddingValues(8.dp)) {
+        // ИСПРАВЛЕНО: используем обычный цикл for
+        for (day in 1..7) {
+            val dLessons = lessons.filter { it.dayOfWeek == day }.sortedBy { it.lessonNumber }
             if (dLessons.isNotEmpty()) {
-                item { Text(listOf("Пн","Вт","Ср","Чт","Пт","Сб","Вс")[day-1], Modifier.padding(16.dp), style = MaterialTheme.typography.titleLarge) }
-                items(dLessons) { l ->
+                item(key = "day_$day") { 
+                    Text(dayNames[day-1], Modifier.padding(16.dp), style = MaterialTheme.typography.titleLarge) 
+                }
+                items(dLessons, key = { it.id }) { l ->
                     Card(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp)) {
                         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("${l.lessonNumber}.", Modifier.padding(end = 8.dp))
